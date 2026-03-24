@@ -1,163 +1,103 @@
-import React, { Fragment } from "react";
-import {
-  List,
-  ListItemButton,
-  ListItemText,
-  Collapse,
-  alpha,
-} from "@mui/material";
-import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+"use client";
+
+import { Fragment } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { SideMenuItemType } from "@/types";
+import Image from "next/image";
 
 interface SideMenuItemProps {
   menu: SideMenuItemType;
-  handleToggle: (value: string) => void;
   openMenu?: Record<string, boolean>;
+  handleToggle: (label: string) => void;
   onClickSubMenu?: () => void;
 }
 
-const SideMenuItem = ({
+export default function SideMenuItem({
   menu,
-  handleToggle,
   openMenu,
+  handleToggle,
   onClickSubMenu,
-}: SideMenuItemProps) => {
+}: SideMenuItemProps) {
   const router = useRouter();
   const pathname = usePathname();
 
   const isDirectLinkActive = menu.href && pathname === menu.href;
-
   const isAnyChildActive =
-    menu.subMenus?.some((sub) => sub.href && pathname === sub.href) ?? false;
-
+    menu.subMenus?.some((sub) => sub.href === pathname) ?? false;
   const isParentOrChildActive = isDirectLinkActive || isAnyChildActive;
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (menu.subMenus?.length) {
+      e.preventDefault();
+      handleToggle(menu.label);
+    } else if (menu.href) {
+      e.preventDefault();
+      router.push(menu.href);
+      onClickSubMenu?.();
+    }
+  };
 
   return (
     <Fragment key={menu.label}>
-      <ListItemButton
-        sx={{
-          my: 1,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          bgcolor: isParentOrChildActive ? "#fff" : "primary.main",
-          width: "100%",
-          height: "40px",
-          paddingX: "20px",
-          gap: "10px",
-          "&:hover": isParentOrChildActive
-            ? {
-                opacity: 0.5,
-                backgroundColor: "#fff",
-              }
-            : {
-                backgroundColor: "primary.main",
-              },
-        }}
-        component="a"
-        href={menu.subMenus ? undefined : menu.href}
-        onClick={(e) => {
-          if (menu.subMenus) {
-            e.preventDefault();
-            handleToggle(menu.label);
-          } else if (menu.href) {
-            e.preventDefault();
-            router.push(menu.href);
-          }
-        }}
+      {/* Parent / Direct link */}
+      <button
+        onClick={handleClick}
+        className={`flex justify-between items-center w-full h-10 px-5 gap-2 rounded cursor-pointer text-base ${
+          isParentOrChildActive ? "bg-white text-black" : "bg-primary text-white"
+        } hover:opacity-80`}
       >
-        {menu.inactiveIcon || menu.activeIcon ? (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              backgroundColor: "transparent",
-            }}
-          >
+        <div className="flex items-center gap-2">
+          {menu.inactiveIcon || menu.activeIcon ? (
             <Image
               src={
                 isParentOrChildActive && menu.activeIcon
                   ? menu.activeIcon
-                  : menu.inactiveIcon
-                    ? menu.inactiveIcon
-                    : ""
+                  : menu.inactiveIcon || ""
               }
               alt={menu.label}
-              width={30}
-              height={30}
+              width={24}
+              height={24}
             />
-          </div>
-        ) : null}
+          ) : null}
+          <span className="truncate">{menu.label}</span>
+        </div>
 
-        <ListItemText
-          sx={{ color: isParentOrChildActive ? "#000" : "#fff" }}
-          primary={menu.label}
-          primaryTypographyProps={{
-            noWrap: true,
-          }}
-        />
-        {menu.subMenus && (
+        {menu.subMenus?.length && (
           <Image
             src="/icons/down-arrow.png"
-            width={15}
-            height={15}
-            alt="Dropdown"
-            style={{
-              transform: openMenu?.[menu.label]
-                ? "rotate(180deg)"
-                : "rotate(0deg)",
-              transition: "transform 0.3s ease-in-out",
-            }}
+            width={14}
+            height={14}
+            alt="dropdown"
+            className={`transition-transform duration-300 ${
+              openMenu?.[menu.label] ? "rotate-180" : "rotate-0"
+            }`}
           />
         )}
-      </ListItemButton>
+      </button>
 
-      {/* Collapse for children */}
-      {menu.subMenus && (
-        <Collapse in={openMenu?.[menu.label]} timeout="auto" unmountOnExit>
-          <List component="div" disablePadding>
-            {menu.subMenus.map((child) => {
-              const isCurrentChild = child.href && pathname === child.href;
-              return (
-                <ListItemButton
-                  component="a"
-                  href={child.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    router.push(child.href);
-                    onClickSubMenu?.();
-                  }}
-                  key={child.label}
-                  sx={{
-                    width: "100%",
-                    height: "35px",
-                    pl: 4,
-                    mb: 1,
-                    "&:hover": {
-                      opacity: 0.5,
-                    },
-                  }}
-                >
-                  <ListItemText
-                    sx={{
-                      color: isCurrentChild ? "#000" : "#fff",
-                      ml: "20px",
-                    }}
-                    primaryTypographyProps={{
-                      fontWeight: isCurrentChild ? "bold" : "normal",
-                    }}
-                    primary={child.label}
-                  />
-                </ListItemButton>
-              );
-            })}
-          </List>
-        </Collapse>
+      {/* Submenu */}
+      {menu.subMenus?.length && openMenu?.[menu.label] && (
+        <div className="ml-6 flex flex-col space-y-1 mt-1">
+          {menu.subMenus.map((child) => {
+            const isChildActive = child.href === pathname;
+            return (
+              <button
+                key={child.label}
+                onClick={(e) => {
+                  e.preventDefault();
+                  router.push(child.href!);
+                  onClickSubMenu?.();
+                }}
+                className={`w-full text-left h-8 px-4 rounded cursor-pointer text-base ${
+                  isChildActive ? "bg-white text-black font-semibold" : "text-white"
+                } hover:opacity-80`}
+              >
+                {child.label}
+              </button>
+            );
+          })}
+        </div>
       )}
     </Fragment>
   );
-};
-
-export default SideMenuItem;
+}

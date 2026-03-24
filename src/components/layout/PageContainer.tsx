@@ -1,20 +1,16 @@
-import { Box } from "@mui/material";
+"use client";
 import { ReactNode } from "react";
-import { useTheme } from "@mui/material/styles";
 
 interface PageContainerProps {
   children: ReactNode;
 }
 
 export default function PageContainer({ children }: PageContainerProps) {
-  const theme = useTheme(); // get your MUI theme
   return (
-    <Box sx={{ bgcolor: theme.palette.core.background, padding: 2 }}>
-      <Box
-        sx={{ bgcolor: "#fff", padding: 3, borderRadius: 2, height: "86vh" }}
-      >
+    <div className="bg-gray-100 p-4 flex-1">
+      <div className="bg-white p-6 rounded-lg h-[86vh] overflow-auto">
         {children}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }

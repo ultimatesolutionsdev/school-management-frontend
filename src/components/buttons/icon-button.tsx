@@ -17,7 +17,7 @@ export function IconButton({
     <Button
       variant="ghost"
       size="icon"
-      className={`p-2 rounded-md hover:bg-gray-100 ${className}`}
+      className={`p-2 rounded-md hover:bg-gray-100 cursor-pointer ${className}`}
       onClick={onClick}
       {...props}
     >

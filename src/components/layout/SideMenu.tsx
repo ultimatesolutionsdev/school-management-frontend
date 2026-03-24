@@ -1,126 +1,72 @@
 "use client";
 import { useState, useMemo } from "react";
-import {
-  Drawer,
-  List,
-  Box,
-  Typography,
-  Button,
-  OutlinedInput,
-} from "@mui/material";
 import Image from "next/image";
-
-import SideMenuItem from "./SideMenuItem";
 import { SIDE_MENUS } from "@/data/SideMenuData";
-import { useTheme } from "@mui/material/styles";
+import SideMenuItem from "./SideMenuItem";
+import { Button } from "../ui/button";
 
 interface SideMenuProps {
   open?: boolean;
   closeSideMenu?: () => void;
 }
-const SideMenu = ({ open = false, closeSideMenu }: SideMenuProps) => {
+
+export default function SideMenu({
+  open = false,
+  closeSideMenu,
+}: SideMenuProps) {
   const [openMenu, setOpenMenu] = useState<Record<string, boolean>>({});
   const [search, setSearch] = useState("");
-  const theme = useTheme(); // get your MUI theme
-  const handleToggle = (label: string) => {
-    setOpenMenu((prev) => ({
-      ...prev,
-      [label]: !prev[label],
-    }));
-  };
 
-  const filteredMenus = useMemo(() => {
-    return SIDE_MENUS;
-  }, [search]);
+  const filteredMenus = useMemo(() => SIDE_MENUS, [search]);
 
   return (
-    <Drawer
-      onClose={closeSideMenu}
-      sx={{
-        "& .MuiDrawer-paper": {
-          width: "300px",
-          height: "100vh",
-          bgcolor: theme.palette.primary.main,
-        },
-      }}
-      open={open}
-      variant="temporary"
+    <div
+      className={`fixed inset-y-0 left-0 z-50 w-72 bg-blue-700 transform transition-transform ${
+        open ? "translate-x-0" : "-translate-x-full"
+      }`}
     >
-      <Box>
-        {/* Logo */}
-        <Box sx={{ marginX: "auto", width: "fit-content", mt: 2, mb: 1.5 }}>
-          <Image
-            src="/images/app-logo.png"
-            alt="logo"
-            width={200}
-            height={80}
-          />
-        </Box>
+      {/* Logo */}
+      <div className="mx-auto w-fit mt-4 mb-2">
+        <Image src="/images/app-logo.png" alt="logo" width={200} height={80} />
+      </div>
 
-        {/* Search Input */}
-        <Box sx={{ px: 1.5, mb: 1 }}>
-          <OutlinedInput
-            fullWidth
-            placeholder="Search..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </Box>
+      {/* Search */}
+      <input
+        type="text"
+        className="w-full px-4 py-2 mb-2 rounded border border-gray-300"
+        placeholder="Search..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
 
-        {/* Menu Items */}
-        <List
-          style={{
-            maxHeight: "65vh",
-            overflow: "auto",
-            paddingLeft: 10,
-            paddingRight: 10,
-          }}
-        >
-          {filteredMenus.map((menu, index) =>
-            menu ? (
-              <SideMenuItem
-                key={index}
-                menu={menu}
-                handleToggle={handleToggle}
-                openMenu={openMenu}
-                onClickSubMenu={closeSideMenu}
-              />
-            ) : null,
-          )}
-        </List>
-      </Box>
+      {/* Menu Items */}
+      <div className="overflow-auto max-h-[65vh] px-2">
+        {filteredMenus.map((menu, index) => (
+          <SideMenuItem
+            key={index}
+            menu={menu}
+            openMenu={openMenu}
+            handleToggle={(label) =>
+              setOpenMenu((prev) => ({ ...prev, [label]: !prev[label] }))
+            }
+            onClickSubMenu={closeSideMenu}
+          />
+        ))}
+      </div>
 
       {/* Collapse Button */}
       <Button
-        sx={{
-          display: "flex",
-          gap: "12px",
-          mt: "auto",
-          mb: 4,
-          paddingLeft: "15px",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          textAlign: "left",
-        }}
+        className="flex items-center gap-3 mt-auto mb-4 px-4 py-2 w-full bg-transparent"
         onClick={closeSideMenu}
       >
         <Image
           src="/icons/sidemenu/collapse.png"
-          alt="Collapse Icon"
+          alt="collapse"
           width={20}
           height={20}
         />
-        <Typography
-          sx={{
-            color: "#000",
-            textTransform: "capitalize",
-          }}
-        >
-          Collapse
-        </Typography>
+        <span className="text-black">Collapse</span>
       </Button>
-    </Drawer>
+    </div>
   );
-};
-
-export default SideMenu;
+}

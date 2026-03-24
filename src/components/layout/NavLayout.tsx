@@ -1,5 +1,4 @@
 "use client";
-import { Box, Stack } from "@mui/material";
 import { ReactNode, useState } from "react";
 import HeaderBar from "./HeaderBar";
 import SideMenu from "./SideMenu";
@@ -11,18 +10,20 @@ interface NavLayoutProps {
 
 export default function NavLayout({ children }: NavLayoutProps) {
   const [openSideMenu, setOpenSideMenu] = useState(false);
+
   return (
-    <Box>
-      <Stack>
-        <SideMenu
-          open={openSideMenu}
-          closeSideMenu={() => setOpenSideMenu(false)}
-        />
-        <Box>
-          <HeaderBar openSideMenu={() => setOpenSideMenu(true)} />
-          <PageContainer>{children}</PageContainer>
-        </Box>
-      </Stack>
-    </Box>
+    <div className="flex h-screen">
+      {/* Side Menu */}
+      <SideMenu
+        open={openSideMenu}
+        closeSideMenu={() => setOpenSideMenu(false)}
+      />
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col">
+        <HeaderBar openSideMenu={() => setOpenSideMenu(true)} />
+        <PageContainer>{children}</PageContainer>
+      </div>
+    </div>
   );
 }

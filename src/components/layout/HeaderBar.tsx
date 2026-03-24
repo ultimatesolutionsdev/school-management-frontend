@@ -1,22 +1,12 @@
-import {
-  Box,
-  Button,
-  IconButton,
-  Menu,
-  MenuItem,
-  Stack,
-  Typography,
-} from "@mui/material";
-import Image from "next/image";
+"use client";
 import { useState } from "react";
-import { useHeader } from "@/contexts";
-
-// add import 
+import Image from "next/image";
 import { LogoutConfirmation } from "@/components/core/confirmation";
 import useAuth from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
-import { signOut } from "next-auth/react";
+import { useHeader } from "@/contexts";
 import { ErrorHandler } from "@/utils/ErrorHandler";
+import { IconButton } from "../buttons";
 
 type HeaderBarProps = {
   openSideMenu?: () => void;
@@ -31,127 +21,88 @@ const OPTIONS = [
   },
   { label: "Logout", key: "logout", icon: "icons/logout.png" },
 ];
-const ITEM_HEIGHT = 48;
 
 export default function HeaderBar({ openSideMenu }: HeaderBarProps) {
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { title } = useHeader();
-
   const [logoutConfirm, setLogoutConfirm] = useState(false);
-  const [openOverlayLoading, setOpenOverlayLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const { logout } = useAuth();
   const router = useRouter();
 
-  const closeMenu = () => {
-    setAnchorEl(null);
-  };
-  const handleToggle = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  // add logout handler
   const handleLogOut = async () => {
     try {
       setLogoutConfirm(false);
-      setOpenOverlayLoading(true);
+      setLoading(true);
       await logout();
-      await signOut({ redirect: false });
       router.replace("/login");
     } catch (err) {
       ErrorHandler(err);
     } finally {
-      setOpenOverlayLoading(false);
+      setLoading(false);
     }
   };
 
   return (
-    <Box
-      sx={{
-        height: 60,
-        display: "flex",
-        alignItems: "center",
-        paddingX: 2,
-        justifyContent: "space-between",
-      }}
-    >
-      <Stack direction={"row"} alignItems={"center"} spacing={1}>
-        <IconButton onClick={openSideMenu}>
-          <Image
-            alt="menu-icon"
-            src={"/icons/menu.png"}
-            width={20}
-            height={20}
-          />
-        </IconButton>
-        <Typography sx={{ fontSize: 18 }}>{title}</Typography>
-      </Stack>
-      <Stack direction={"row"} alignItems={"center"}>
+    <div className="flex items-center justify-between h-16 px-4 bg-white border-b border-gray-200">
+      <div className="flex items-center space-x-2">
+        <IconButton
+          onClick={openSideMenu}
+          icon={
+            <Image src="/icons/menu.png" alt="menu" width={20} height={20} />
+          }
+        />
+        <span className="text-lg font-semibold">{title}</span>
+      </div>
+
+      <div className="flex items-center space-x-4">
         <Image
-          alt="menu-icon"
-          src={"/icons/notification.png"}
+          src="/icons/notification.png"
+          alt="notif"
           width={20}
           height={20}
         />
-        <Image
-          alt="menu-icon"
-          src={"/icons/user.png"}
-          width={20}
-          height={20}
-          style={{ marginLeft: 20 }}
-        />
-        <Button onClick={handleToggle} sx={{ ml: 1 }}>
-          <Stack direction={"row"} alignItems={"center"}>
-            <Typography
-              sx={{
-                color: "#000",
-                marginRight: 1,
-                fontSize: 18,
-              }}
-            >
-              sandy
-            </Typography>
+        <Image src="/icons/user.png" alt="user" width={20} height={20} />
+
+        <div className="relative">
+          <button
+            className="flex items-center space-x-1 cursor-pointer"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <span className="text-black font-medium">sandy</span>
             <Image
-              alt="menu-icon"
-              src={"/icons/down-arrow.png"}
-              width={20}
-              height={20}
-              style={{ marginTop: 5 }}
+              src="/icons/down-arrow.png"
+              width={16}
+              height={16}
+              alt="down"
             />
-          </Stack>
-        </Button>
-        <Menu
-          anchorEl={anchorEl}
-          open={Boolean(anchorEl)}
-          onClose={closeMenu}
-          PaperProps={{
-            style: { maxHeight: ITEM_HEIGHT * 4.5, width: "20ch" },
-          }}
-        >
-          {OPTIONS.map((option) => (
-            <MenuItem
-              key={option.label}
-              onClick={() => {
-                closeMenu();
-                // add logout confirmation for logout option
-                if (option.key === "logout") {
-                  setLogoutConfirm(true);
-                }
-              }}
-            >
-              <Stack direction="row" alignItems="center" spacing={1}>
-                <Image
-                  src={`/${option.icon}`}
-                  width={17}
-                  height={17}
-                  alt={option.icon}
-                />
-                <Typography style={{ fontSize: 15 }}>{option.label}</Typography>
-              </Stack>
-            </MenuItem>
-          ))}
-        </Menu>
-      </Stack>
-      {/* // add logout confirmation component */}
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded shadow-lg z-10">
+              {OPTIONS.map((option) => (
+                <button
+                  key={option.key}
+                  className="flex items-center px-4 py-2 w-full hover:bg-gray-100"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    if (option.key === "logout") setLogoutConfirm(true);
+                  }}
+                >
+                  <Image
+                    src={`/${option.icon}`}
+                    width={17}
+                    height={17}
+                    alt={option.label}
+                  />
+                  <span className="ml-2 text-sm">{option.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
       {logoutConfirm && (
         <LogoutConfirmation
           open={logoutConfirm}
@@ -159,6 +110,6 @@ export default function HeaderBar({ openSideMenu }: HeaderBarProps) {
           handleLogout={handleLogOut}
         />
       )}
-    </Box>
+    </div>
   );
 }

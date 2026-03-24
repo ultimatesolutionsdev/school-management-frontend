@@ -27,7 +27,6 @@ import {
 import {
   DeleteConfirmationType,
   ErrorMessageType,
-  SnackbarDataType,
 } from "@/types";
 import { toast } from "sonner";
 
