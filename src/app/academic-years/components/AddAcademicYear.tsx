@@ -3,16 +3,18 @@ import {
   ErrorMessage,
   FormDatePicker,
   FormDialog,
-  FormTextInput,
+  FormInput,
+  FormMultipleSelector,
+  FormSelector,
 } from "@/components";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useState } from "react";
 import { AcademicYearAPI, CreateAcademicYearReq } from "@/services";
-import { title } from "process";
-import { ErrorMessageType, SnackbarDataType } from "@/types";
+import { ErrorMessageType } from "@/types";
 import { formatDate } from "@/utils";
+import { toast } from "sonner";
 
 // Optional Declaration Example
 // const schema = yup.object({
@@ -53,12 +55,11 @@ export default function AddAcademicYear({
     },
   });
   const [errMsg, setErrMsg] = useState<ErrorMessageType>({ open: false });
-  const [openOverlayLoading, setOpenOverlayLoading] = useState(false);
-  const [snackbar, setSnackbar] = useState<SnackbarDataType>({ open: false });
+  const [savingData, setSavingData] = useState(false);
 
   const onSubmit: SubmitHandler<IFormInput> = async (formData) => {
     try {
-      setOpenOverlayLoading(true);
+      setSavingData(true);
       const reqData: CreateAcademicYearReq = {
         name: formData.academicYear,
         startDate: formatDate({
@@ -71,11 +72,7 @@ export default function AddAcademicYear({
         }),
       };
       const res = await AcademicYearAPI.create(reqData);
-      setSnackbar({
-        open: true,
-        text: res.message || "Academic year is successfully created.",
-        type: "success",
-      });
+      toast.success(res.message || "Academic year is successfully created.");
       reset();
       onCreateSuccess?.();
     } catch (error) {
@@ -85,26 +82,21 @@ export default function AddAcademicYear({
         error,
       });
     } finally {
-      setOpenOverlayLoading(false);
+      setSavingData(false);
     }
   };
 
   return (
     <FormDialog
+      id="create-academic-year"
       open={open}
       title="Academic Year"
       subTitle="Fill new academic year information"
       onSubmit={handleSubmit(onSubmit)}
       onClose={onClose}
-      openOverlayLoading={openOverlayLoading}
-      snackbar={snackbar}
-      onCloseSnackbar={() => setSnackbar({ open: false })}
+      loading={savingData}
     >
-      <FormTextInput
-        name="academicYear"
-        control={control}
-        label="Academic Year"
-      />
+      <FormInput name="academicYear" control={control} label="Academic Year" />
       <FormDatePicker name="startDate" control={control} label="Start Date" />
       <FormDatePicker name="endDate" control={control} label="End Date" />
       <ErrorMessage

@@ -20,7 +20,7 @@ type FormDatePickerProps<T extends FieldValues> = {
   optional?: boolean;
 };
 
-export default function FormDatePicker<T extends FieldValues>({
+export default function MUIFormDatePicker<T extends FieldValues>({
   name,
   control,
   label,

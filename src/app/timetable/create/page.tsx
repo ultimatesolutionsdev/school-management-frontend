@@ -27,7 +27,7 @@ import {
   SaveButton,
   SnackbarMessage,
 } from "@/components";
-import FormDialog from "@/components/form/layout/FormDialog";
+import {FormDialog} from "@/components";
 import Table from "@/components/core/table/Table";
 import { TimetableAPI } from "@/services/timetable/timetable.apis";
 import { TeachingTimePeriod } from "@/types/teaching-time-period";
@@ -553,7 +553,6 @@ const CreateTimetablePage = () => {
       <Stack direction="row" spacing={2} justifyContent="flex-start">
         <SaveButton
           type="submit"
-          variant="contained"
           disabled={!isFormValid || timetableData.length === 0}
         >
           Save

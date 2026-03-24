@@ -1,1 +1,1 @@
-export { default as FormDatePicker } from "./FormDatePicker";
+export { default as MUIFormDatePicker } from "./FormDatePicker";

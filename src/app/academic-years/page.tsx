@@ -3,13 +3,12 @@ import {
   AddButton,
   DeleteConfirmation,
   EditButton,
+  ErrorMessage,
+  Loading,
   OverlayLoading,
   RemoveButton,
-  SnackbarMessage,
-  Table,
-  TableHeaderDataType,
+  TablePagination,
 } from "@/components";
-import { Box, TableCell, TableRow } from "@mui/material";
 import AddAcademicYear from "./components/AddAcademicYear";
 import { useEffect, useMemo, useState } from "react";
 import UpdateAcademicYear from "./components/UpdateAcademicYear";
@@ -18,18 +17,26 @@ import useSWR from "swr";
 import { AcademicYearAPI, GetAcademicYearListRes } from "@/services";
 import { formatDate, getTableRowNo, paginateArr } from "@/utils";
 import {
-  AcademicYear,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   DeleteConfirmationType,
   ErrorMessageType,
   SnackbarDataType,
 } from "@/types";
+import { toast } from "sonner";
 
-const TableHeaderData: TableHeaderDataType[] = [
+const TableHeaderData = [
   { text: "No.", style: { textAlign: "right", width: 50 } },
   { text: "Academic Year" },
   { text: "Start Date" },
   { text: "End Date" },
-  { text: "Action", style: { textAlign: "center" } },
+  { text: "Action", className:"text-center" },
 ];
 
 export default function AcademicYearListPage() {
@@ -40,7 +47,6 @@ export default function AcademicYearListPage() {
   const [updatedRowId, setUpdatedRowId] = useState<number | null>(null);
   const [errMsg, setErrMsg] = useState<ErrorMessageType>({ open: false });
   const [openOverlayLoading, setOpenOverlayLoading] = useState(false);
-  const [snackbar, setSnackbar] = useState<SnackbarDataType>({ open: false });
 
   const [delConf, setDelConf] = useState<DeleteConfirmationType>({
     open: false,
@@ -73,11 +79,7 @@ export default function AcademicYearListPage() {
         setOpenOverlayLoading(true);
         const res = await AcademicYearAPI.delete(delConf.deletedId);
         await mutate();
-        setSnackbar({
-          open: true,
-          text: res.message || "Academic year is successfully deleted.",
-          type: "success",
-        });
+        toast.success(res.message || "Academic year is successfully deleted.");
       }
     } catch (error) {
       setErrMsg({
@@ -97,43 +99,72 @@ export default function AcademicYearListPage() {
 
   const totalLength = academicYears?.length || 0;
   return (
-    <Box>
+    <div>
       <AddButton onClick={() => setOpenAddForm(true)} />
-      <Table
-        headerData={TableHeaderData}
-        totalLength={totalLength}
-        openLoading={isLoading}
-        onChangePage={(newPage) => setPage(newPage)}
-        page={page}
-      >
-        {tableData.map((rowData, index) => (
-          <TableRow key={rowData.id}>
-            <TableCell align="right" width={60}>
-              {getTableRowNo(page, index)}
-            </TableCell>
-            <TableCell>{rowData.name}</TableCell>
-            <TableCell>{formatDate({ date: rowData.startDate })}</TableCell>
-            <TableCell>{formatDate({ date: rowData.endDate })}</TableCell>
-            <TableCell align="center" width={150}>
-              <EditButton
-                onClick={() => {
-                  setUpdatedRowId(rowData.id);
-                  setOpenUpdateForm(true);
-                }}
-              />
-              <RemoveButton
-                onClick={() => {
-                  setDelConf({
-                    open: true,
-                    message: `Are you sure want to delete ${rowData.name}?`,
-                    deletedId: rowData.id,
-                  });
-                }}
-              />
-            </TableCell>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            {TableHeaderData.map((th, index) => (
+              <TableHead key={index} className={th.className}>{th.text}</TableHead>
+            ))}
           </TableRow>
-        ))}
+        </TableHeader>
+        <TableBody>
+          {isLoading ? (
+            <TableRow>
+              <TableCell colSpan={5} className="text-center py-10">
+                <div className="flex justify-center items-center">
+                  <Loading />
+                </div>
+              </TableCell>
+            </TableRow>
+          ) : totalLength == 0 ? (
+            <TableRow>
+              <TableCell colSpan={5} className="text-center py-10">
+                <div className="flex justify-center items-center">
+                  <span>There is no data.</span>
+                </div>
+              </TableCell>
+            </TableRow>
+          ) : (
+            tableData.map((rowData, index) => (
+              <TableRow key={rowData.id}>
+                <TableCell className="font-medium">
+                  {getTableRowNo(page, index)}
+                </TableCell>
+                <TableCell>{rowData.name}</TableCell>
+                <TableCell>{formatDate({ date: rowData.startDate })}</TableCell>
+                <TableCell className="text-right">
+                  {formatDate({ date: rowData.endDate })}
+                </TableCell>
+                <TableCell className="text-center">
+                  <EditButton
+                    onClick={() => {
+                      setUpdatedRowId(rowData.id);
+                      setOpenUpdateForm(true);
+                    }}
+                  />
+                  <RemoveButton
+                    onClick={() => {
+                      setDelConf({
+                        open: true,
+                        message: `Are you sure want to delete ${rowData.name}?`,
+                        deletedId: rowData.id,
+                      });
+                    }}
+                  />
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
       </Table>
+      <TablePagination
+        totalItems={totalLength}
+        currentPage={page}
+        onPageChange={(newPage) => setPage(newPage)}
+      />
+
       <AddAcademicYear
         open={openAddForm}
         onClose={() => setOpenAddForm(false)}
@@ -152,10 +183,11 @@ export default function AcademicYearListPage() {
         onClose={() => setDelConf({ open: false })}
       />
       {openOverlayLoading && <OverlayLoading />}
-      <SnackbarMessage
-        snackbar={snackbar}
-        handleOnClose={() => setSnackbar({ open: false })}
+      <ErrorMessage
+        title={errMsg.title}
+        error={errMsg.error}
+        onClose={() => setErrMsg({ open: false })}
       />
-    </Box>
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import {
   ErrorMessage,
   FormDatePicker,
   FormDialog,
-  FormTextInput,
+  FormInput,
 } from "@/components";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -17,6 +17,7 @@ import {
 } from "@/services";
 import { ErrorMessageType, SnackbarDataType } from "@/types";
 import { formatDate } from "@/utils";
+import { toast } from "sonner";
 
 const schema = yup.object({
   academicYear: yup.string().required("Academic Year is required"),
@@ -39,8 +40,7 @@ export default function UpdateAcademicYear({
   onUpdateSuccess,
 }: UpdateAcademicYearProps) {
   const [errMsg, setErrMsg] = useState<ErrorMessageType>({ open: false });
-  const [openOverlayLoading, setOpenOverlayLoading] = useState(false);
-  const [snackbar, setSnackbar] = useState<SnackbarDataType>({ open: false });
+  const [savingData, setSavingData] = useState(false);
   const {
     reset,
     control,
@@ -73,7 +73,7 @@ export default function UpdateAcademicYear({
   const onSubmit: SubmitHandler<IFormInput> = async (formData) => {
     try {
       if (academicYearId) {
-        setOpenOverlayLoading(true);
+        setSavingData(true);
         const reqData: UpdateAcademicYearReq = {
           name: formData.academicYear,
           startDate: formatDate({
@@ -86,11 +86,7 @@ export default function UpdateAcademicYear({
           }),
         };
         const res = await AcademicYearAPI.update(academicYearId, reqData);
-        setSnackbar({
-          open: true,
-          text: res.message || "Academic year is successfully updated.",
-          type: "success",
-        });
+        toast.success(res.message ||  "Academic year is successfully updated.");
         onUpdateSuccess?.();
       }
     } catch (error) {
@@ -100,7 +96,7 @@ export default function UpdateAcademicYear({
         error,
       });
     } finally {
-      setOpenOverlayLoading(false);
+      setSavingData(false);
     }
   };
 
@@ -112,18 +108,13 @@ export default function UpdateAcademicYear({
       subTitle="Update academic year information"
       onSubmit={handleSubmit(onSubmit)}
       onClose={onClose}
-      openOverlayLoading={openOverlayLoading}
-      snackbar={snackbar}
-      onCloseSnackbar={() => setSnackbar({ open: false })}
+      loading={savingData}
       openLoading={isLoading}
     >
-      <FormTextInput
-        name="academicYear"
-        control={control}
-        label="Academic Year"
-      />
+      <FormInput name="academicYear" control={control} label="Academic Year" />
       <FormDatePicker name="startDate" control={control} label="Start Date" />
       <FormDatePicker name="endDate" control={control} label="End Date" />
+
       <ErrorMessage
         open={errMsg.open}
         error={errMsg.error}

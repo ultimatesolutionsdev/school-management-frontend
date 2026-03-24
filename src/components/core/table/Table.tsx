@@ -11,7 +11,7 @@ import {
   TableCell,
 } from "@mui/material";
 
-import { Loading } from "../loading";
+import { Loading } from "@/components/loading";
 import React, { useEffect, useState } from "react";
 import TableHeaderCell from "./TabelHeaderCell";
 import TablePagination from "./TablePagination";

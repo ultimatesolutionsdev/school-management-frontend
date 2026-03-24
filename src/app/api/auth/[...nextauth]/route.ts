@@ -56,7 +56,7 @@ const authOptions: NextAuthOptions = {
         token.username = (user as unknown as AuthUser).username;
         token.name = (user as unknown as AuthUser).username;
         token.access_token = (user as unknown as AuthUser).access_token;
-        token.user = user as unknown as AuthUser;
+        // token.user = user as unknown as AuthUser;
       }
       return token;
     },
@@ -68,6 +68,21 @@ const authOptions: NextAuthOptions = {
     strategy: "jwt",
   },
   secret: process.env.JWT_SECRET,
+  // ✅ Custom cookie settings
+  cookies:
+    process.env.NODE_ENV === "production"
+      ? {
+          sessionToken: {
+            name: "__Secure-next-auth.session-token",
+            options: {
+              httpOnly: true,
+              sameSite: "lax",
+              path: "/",
+              secure: true,
+            },
+          },
+        }
+      : undefined,
 };
 
 const handler = NextAuth(authOptions);
