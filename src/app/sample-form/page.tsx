@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, SubmitHandler, Controller } from "react-hook-form";
+import { useForm, SubmitHandler } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
@@ -9,10 +9,10 @@ import {
   FormDatePicker,
   FormSelector,
   FormMultipleSelector,
+  FormTimePicker,
   SaveButton,
   FormCheckbox,
 } from "@/components";
-import { Checkbox } from "@/components/ui/checkbox";
 
 // Sample Options
 const roles = [
@@ -30,6 +30,10 @@ const schema = yup.object({
   academicYear: yup.string().required("Academic Year is required"),
   startDate: yup.date().required("Start Date is required"),
   endDate: yup.date().required("End Date is required"),
+
+  startTime: yup.string().required("Start Time is required"),
+  endTime: yup.string().required("End Time is required"),
+
   semester: yup.object().required("Semester is required"),
   roles: yup.array().min(1, "At least one role must be selected"),
   active: yup.boolean(),
@@ -38,19 +42,17 @@ const schema = yup.object({
 type FormData = yup.InferType<typeof schema>;
 
 export default function SampleForm() {
-  const {
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors },
-  } = useForm<FormData>({
+  const { handleSubmit, control, reset } = useForm<FormData>({
     resolver: yupResolver(schema),
     defaultValues: {
       academicYear: "",
       startDate: undefined,
       endDate: undefined,
+      startTime: "",
+      endTime: "",
       semester: undefined,
       roles: [],
+      active: false,
     },
   });
 
@@ -74,6 +76,10 @@ export default function SampleForm() {
       <FormDatePicker control={control} name="startDate" label="Start Date" />
       <FormDatePicker control={control} name="endDate" label="End Date" />
 
+      {/* Time Pickers */}
+      <FormTimePicker control={control} name="startTime" label="Start Time" />
+      <FormTimePicker control={control} name="endTime" label="End Time" />
+
       {/* Single Select */}
       <FormSelector
         control={control}
@@ -94,8 +100,9 @@ export default function SampleForm() {
         renderLabel={(option) => option.title}
         label="Roles"
       />
+
       {/* Checkbox */}
-     <FormCheckbox control={control} name="active" label="Active"/>
+      <FormCheckbox control={control} name="active" label="Active" />
 
       {/* Submit */}
       <SaveButton type="submit" />

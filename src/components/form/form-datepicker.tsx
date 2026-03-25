@@ -1,7 +1,7 @@
 "use client";
 
 import { Control, Controller, FieldValues, Path } from "react-hook-form";
-import { ChevronDownIcon } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -51,7 +51,7 @@ export function FormDatePicker<T extends FieldValues>({
                   type="button"
                   variant="outline"
                   data-empty={!field.value}
-                  className={`h-10 w-full justify-between text-foreground text-left font-normal data-[empty=true]:text-muted-foreground
+                  className={`h-9 w-full justify-between text-foreground text-left font-normal data-[empty=true]:text-muted-foreground
                     ${fieldState.invalid ? "border-destructive text-destructive" : ""}`}
                 >
                   {field.value ? (
@@ -59,7 +59,7 @@ export function FormDatePicker<T extends FieldValues>({
                   ) : (
                     <span>select date</span>
                   )}
-                  <ChevronDownIcon className="h-4 w-4 opacity-50" />
+                  <CalendarDays className="h-4 w-4 opacity-50" />
                 </Button>
               </PopoverTrigger>
 
