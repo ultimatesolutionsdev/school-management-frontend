@@ -57,11 +57,11 @@ export function FormDialog({
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent
           style={style}
-          className="sm:max-w-150 max-h-[90vh] flex flex-col"
+          className="sm:max-w-150 max-h-[90vh] flex flex-col text-foreground"
         >
           {/* Header */}
           <DialogHeader className="relative border-b pb-3 text-center">
-            <DialogTitle className="text-lg font-semibold">{title}</DialogTitle>
+            <DialogTitle className="text-lg font-semibold text-foreground">{title}</DialogTitle>
 
             {subTitle && (
               <p className="text-sm text-muted-foreground">{subTitle}</p>

@@ -51,7 +51,7 @@ export function FormDatePicker<T extends FieldValues>({
                   type="button"
                   variant="outline"
                   data-empty={!field.value}
-                  className={`h-10 w-full justify-between text-left font-normal data-[empty=true]:text-muted-foreground
+                  className={`h-10 w-full justify-between text-foreground text-left font-normal data-[empty=true]:text-muted-foreground
                     ${fieldState.invalid ? "border-destructive text-destructive" : ""}`}
                 >
                   {field.value ? (
